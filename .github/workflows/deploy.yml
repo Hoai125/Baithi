@@ -9,6 +9,8 @@ on:
 jobs:
   build-deploy:
     runs-on: ubuntu-latest
+    env:
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
     steps:
       - name: Lay source code
         uses: actions/checkout@v4
@@ -27,7 +29,12 @@ jobs:
       - name: Publish
         run: dotnet publish -c Release --no-build -o ./publish
 
+      - name: Build Docker image (dung cho host Render)
+        run: docker build -t baithi .
+
+      # Deploy qua FTP (Somee) - chi chay khi da cai secret FTP_PASSWORD
       - name: Deploy len hosting qua FTP
+        if: env.FTP_PASSWORD != ''
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
